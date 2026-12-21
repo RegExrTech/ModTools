@@ -179,11 +179,18 @@ def main(config):
 	except Exception as e:
 		discord.log("Unable to get list of moderators from " + config.subreddit_name, e)
 		return
-	# Remove all submissions with mod reports and send removal reasons. Return a dict of who handeled each report.
-	if config.remove_from_reports:
-		ids_to_mods = report.remove_reported_posts(config.subreddit, config.subreddit_name, config.lock_post)
-	else:
-		ids_to_mods = {}
+
+##########################
+###  REPORT TO REMOVE  ###
+### HAS BEEN DISABLED  ###
+##########################
+
+#	# Remove all submissions with mod reports and send removal reasons. Return a dict of who handeled each report.
+#	if config.remove_from_reports:
+#		ids_to_mods = report.remove_reported_posts(config.subreddit, config.subreddit_name, config.lock_post)
+#	else:
+#		ids_to_mods = {}
+	ids_to_mods = {}
 
 	# Check posts for various violations
 	frequency_fname = 'database/recent_posts-' + config.subreddit_name + '.json'
@@ -202,9 +209,15 @@ def main(config):
 	most_recent_post_id = last_post_id
 	for submission in submissions:
 		most_recent_post_id = submission.id
-		missing_flair = post_checker.handle_post_flair(submission, current_time, config.num_minutes_flair, config.subreddit_name)
-		if missing_flair:  # We already removed so no need to check anything else
-			continue
+
+##########################
+### MISSING POST FLAIR ###
+### HAS BEEN DISABLED  ###
+##########################
+
+#		missing_flair = post_checker.handle_post_flair(submission, current_time, config.num_minutes_flair, config.subreddit_name)
+#		if missing_flair:  # We already removed so no need to check anything else
+#			continue
 
 		# Ignore posts with whitelisted words
 		title_and_flair = submission.title.lower()
@@ -217,7 +230,12 @@ def main(config):
 		if author in mods:
 			continue
 
-		post_checker.handle_imgur_freshness(config.imgur, submission, config.subreddit, config.subreddit_name, config.imgur_freshness_days, current_time, config.bot_username, config.lock_post)
+#########################
+###  IMGUR FRESHNESS  ###
+### HAS BEEN DISABLED ###
+#########################
+
+#		post_checker.handle_imgur_freshness(config.imgur, submission, config.subreddit, config.subreddit_name, config.imgur_freshness_days, current_time, config.bot_username, config.lock_post)
 		post_checker.handle_post_frequency(config.reddit, submission, author, frequency_database, debug, config.hours_between_posts, config.lock_post, config.cooldown_hours, config.frequency_warning_text)
 
 	if not debug:
@@ -305,14 +323,20 @@ def main(config):
 			if "uslbot" in removing_mod.lower():
 				archive(mod_conv)
 
-			if infraction == PERM_BANNED and "uslbot" not in removing_mod.lower() and removing_mod.lower() != config.bot_username.lower():
-				for copy_sub_name in config.copy_bans_to:
-					try:
-						_config = Config.Config(copy_sub_name.lower())
-						_config.subreddit.banned.add(user, ban_message="You have been banned from r/" + copy_sub_name + " due to a ban from r/" + config.subreddit_name)
-#						discord.log("Cross banned u/" + user + " from r/" + config.subreddit_name + " to r/" + copy_sub_name)
-					except Exception as e:
-						discord.log("Unable to cross ban u/" + user + " from r/" + config.subreddit_name + " to r/" + copy_sub_name, e, traceback.format_exc())
+
+#######################
+### CROSS BANS HAVE ###
+###  BEEN DISABLED  ###
+#######################
+
+#			if infraction == PERM_BANNED and "uslbot" not in removing_mod.lower() and removing_mod.lower() != config.bot_username.lower():
+#				for copy_sub_name in config.copy_bans_to:
+#					try:
+#						_config = Config.Config(copy_sub_name.lower())
+#						_config.subreddit.banned.add(user, ban_message="You have been banned from r/" + copy_sub_name + " due to a ban from r/" + config.subreddit_name)
+##						discord.log("Cross banned u/" + user + " from r/" + config.subreddit_name + " to r/" + copy_sub_name)
+#					except Exception as e:
+#						discord.log("Unable to cross ban u/" + user + " from r/" + config.subreddit_name + " to r/" + copy_sub_name, e, traceback.format_exc())
 
 			# Write off some info to the logs
 			print(user + " - " + infraction_and_date + " - " + mod_conv.id + " - Removed by: " + removing_mod + " on r/" + config.subreddit_name)
