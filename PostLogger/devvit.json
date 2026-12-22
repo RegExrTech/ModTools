@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "postloggerbot",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "reddit": true
+  },
+  "triggers": {
+    "onPostCreate": "/internal/triggers/on-post-create",
+    "onModAction": "/internal/triggers/on-mod-action"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "PostLogger: log this post",
+        "description": "Record this post on the author's user_post_history wiki page right away",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/log-post"
+      },
+      {
+        "label": "PostLogger: sync recent posts",
+        "description": "Scan the 20 newest posts and update each author's post history wiki page",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/sync-recent"
+      },
+      {
+        "label": "PostLogger: prune user history",
+        "description": "Remove expired entries from a user's post history wiki page",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/prune-user"
+      }
+    ]
+  },
+  "forms": {
+    "pruneUserForm": "/internal/form/prune-user"
+  },
+  "settings": {
+    "subreddit": {
+      "retentionDays": {
+        "type": "number",
+        "label": "Post history retention (days)",
+        "helpText": "Posts older than this many days are pruned from a user's wiki page when it is updated. Default: 7.",
+        "defaultValue": 7,
+        "validationEndpoint": "/internal/settings/validate/retention-days"
+      },
+      "wikiPagePrefix": {
+        "type": "string",
+        "label": "Wiki page prefix",
+        "helpText": "Each user's history is written to wiki/<prefix>/<username>. Default: user_post_history.",
+        "defaultValue": "user_post_history",
+        "validationEndpoint": "/internal/settings/validate/wiki-prefix"
+      },
+      "skipRemovedPosts": {
+        "type": "boolean",
+        "label": "Skip removed or spam-filtered posts",
+        "helpText": "Ignore posts already removed by moderators/AutoModerator or marked as spam when logged. Approved posts are logged when approved. Turn off to log every submitted post.",
+        "defaultValue": true
+      },
+      "ignoredUsers": {
+        "type": "string",
+        "label": "Ignored usernames",
+        "helpText": "Comma-separated usernames whose posts should not be logged (for example: AutoModerator).",
+        "defaultValue": ""
+      },
+      "syncNewWiki": {
+        "type": "boolean",
+        "label": "Also update new Reddit wiki (v2)",
+        "helpText": "Always updates the classic wiki (old.reddit.com). When enabled and the subreddit supports Reddit's new wiki, mirrors the same page so it is also viewable on reddit.com and mobile apps.",
+        "defaultValue": true
+      }
+    }
+  }
+}
